@@ -409,6 +409,7 @@ export const hexViewerApp = {
     const scroller = q(".hx-scroll");
     const spacer = q(".hx-spacer");
     const view = q(".hx-view");
+    const overlayEl = q(".hx-overlay");
     const rowsEl = q(".hx-rows");
     const emptyEl = q(".hx-empty");
     const findBar = q(".hx-find");
@@ -460,6 +461,16 @@ export const hexViewerApp = {
       if (b <= a) return new Uint8Array(0);
       if (big.bytes) return big.bytes.subarray(a, b);
       return new Uint8Array(await big.blob.slice(a, b).arrayBuffer());
+    }
+
+    // Rows live in an overlay above the native scroller. The overlay must
+    // stop at the scrollbar gutters, otherwise every row covers the vertical
+    // scrollbar and the browser never receives the drag on its thumb.
+    function syncScrollbarInsets() {
+      const vbar = Math.max(0, scroller.offsetWidth - scroller.clientWidth);
+      const hbar = Math.max(0, scroller.offsetHeight - scroller.clientHeight);
+      overlayEl.style.right = vbar + "px";
+      overlayEl.style.bottom = hbar + "px";
     }
 
     function metrics() {
@@ -523,6 +534,7 @@ export const hexViewerApp = {
       const seq = ++renderSeq;
       const m = metrics();
       spacer.style.height = Math.max(m.vh, scrollHeightPx) + 'px';
+      syncScrollbarInsets();
       if (!big || !size) { rowsEl.innerHTML = ''; return; }
       const top = currentTopRow();
       const start = top * ROW_BYTES;
@@ -1379,7 +1391,7 @@ export const hexViewerApp = {
 
     let ro = null;
     if (window.ResizeObserver) {
-      ro = new ResizeObserver(() => { scheduleRender(); updateStatus(); });
+      ro = new ResizeObserver(() => { syncScrollbarInsets(); scheduleRender(); updateStatus(); });
       ro.observe(view);
     }
 
