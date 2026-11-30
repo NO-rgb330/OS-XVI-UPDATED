@@ -196,6 +196,7 @@ export const notepadApp = {
     const bigEl = q('.np-big');
     const scroller = q('.np-scroll');
     const spacer = q('.np-spacer');
+    const overlayEl = q('.np-overlay');
     const rowsEl = q('.np-rows');
     const gutterEl = q('.np-gutter');
     const selLayer = q('.np-sel-layer');
@@ -368,7 +369,20 @@ export const notepadApp = {
       spacer.style.width = Math.max(scroller.clientWidth, Math.min(MAX_CANVAS_WIDTH, contentWidth)) + 'px';
       const digits = String(count).length;
       gutterEl.style.width = (digits * charWidth + 22) + 'px';
+      syncOverlayInsets();
       updateStatus();
+    }
+
+    // The rows and caret are painted in an overlay above the scroller, not
+    // inside it. Without this inset the overlay also covers the native
+    // scrollbars, so rows can be painted over the bottom bar and the last
+    // line gets visibly clipped at the end of the file.
+    function syncOverlayInsets() {
+      if (mode !== 'big') return;
+      const vbar = Math.max(0, scroller.offsetWidth - scroller.clientWidth);
+      const hbar = Math.max(0, scroller.offsetHeight - scroller.clientHeight);
+      overlayEl.style.right = vbar + 'px';
+      overlayEl.style.bottom = hbar + 'px';
     }
 
     // ---------- Small mode ----------
@@ -602,7 +616,11 @@ export const notepadApp = {
       const height = scroller.clientHeight;
       const count = Math.max(1, getLineCount());
       const visible = Math.max(1, Math.ceil(height / lineHeight));
-      const maxTop = Math.max(0, count - visible);
+      // maxTop must use the number of *whole* rows that fit. Using the
+      // rounded-up count leaves the final line half hidden behind the
+      // horizontal scrollbar / viewport edge when scrolled to the end.
+      const fullVisible = Math.max(1, Math.floor(height / lineHeight));
+      const maxTop = Math.max(0, count - fullVisible);
       const maxScroll = Math.max(0, scrollHeightPx - height);
       let tf = maxScroll > 0 ? (scroller.scrollTop / maxScroll) * maxTop : 0;
       tf = clamp(tf, 0, maxTop);
