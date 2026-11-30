@@ -1,0 +1,20 @@
+body {
+  background-color: #fbfaf7;
+}
+
+h1, h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 600;
+}
+
+code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: .92em;
+  background: #eee9df;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+#summary { font-weight: 600; }
+#summary.pass { color: #2e7d32; }
+#summary.fail { color: #c62828; }
