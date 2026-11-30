@@ -474,10 +474,15 @@ export const hexViewerApp = {
     }
 
     function metrics() {
-      const vh = Math.max(rowHeight, view.clientHeight || 400);
+      // clientHeight excludes the native scrollbars. view.clientHeight
+      // includes them, which made the last row render below the visible
+      // area and look cut off at the end of the file.
+      const vh = Math.max(rowHeight, scroller.clientHeight || view.clientHeight || 400);
       const totalRows = Math.max(1, Math.ceil(size / ROW_BYTES));
       const visible = Math.max(1, Math.ceil(vh / rowHeight));
-      const maxTop = Math.max(0, totalRows - visible);
+      // Scroll to the last *whole* row, not the rounded-up row count.
+      const fullVisible = Math.max(1, Math.floor(vh / rowHeight));
+      const maxTop = Math.max(0, totalRows - fullVisible);
       const full = totalRows * rowHeight;
       scrollHeightPx = Math.min(full, MAX_SCROLL_HEIGHT);
       const maxScroll = Math.max(0, scrollHeightPx - vh);
